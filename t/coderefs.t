@@ -472,7 +472,10 @@ sub blah { 42 }
     my $entry = $dir->live_objects->id_to_entry($sub_id);
 
     ok( !exists($entry->data->{file}), "XSUB detected" );
-    is_deeply( $entry->data, { package => "Scalar::Util", name => "weaken" }, "FQ reference only" );
+    # see https://github.com/Dual-Life/Scalar-List-Utils/pull/132
+    my $expected_package = ($] >= 5.040 and eval { Scalar::Util->VERSION("1.64") }) ?
+        'builtin': 'Scalar::Util';
+    is_deeply( $entry->data, { package => $expected_package, name => "weaken" }, "FQ reference only" );
 
     $dir->live_objects->clear;
 }
